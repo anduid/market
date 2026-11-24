@@ -18,7 +18,16 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
-const GAS_URL = process.env.GAS_URL || '';
+// Urutan sumber alamat: secret/env GAS_URL, lalu api_url di _config.yml (alamat itu memang publik,
+// dipakai juga oleh JavaScript di browser), sehingga build tidak gagal hanya karena secret belum dibuat.
+function dariConfig() {
+  try {
+    const t = fs.readFileSync(path.join(ROOT, '_config.yml'), 'utf8');
+    const m = t.match(/^api_url:\s*["']?([^"'\s#]+)/m);
+    return m ? m[1] : '';
+  } catch (e) { return ''; }
+}
+const GAS_URL = (process.env.GAS_URL || '').trim() || dariConfig();
 const MODE_CONTOH = process.argv.includes('--contoh');
 const q = (v) => JSON.stringify(v);
 
@@ -32,7 +41,12 @@ async function ambilJson(url, percobaan = 3) {
     try {
       const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 60000);
       const res = await fetch(url, { redirect: 'follow', signal: ctl.signal }); clearTimeout(t);
-      return JSON.parse(await res.text());
+      const teks = await res.text();
+      try { return JSON.parse(teks); }
+      catch (e) {
+        // Apps Script membalas HTML (bukan JSON) jika deployment belum "Anyone", URL salah, atau skrip error.
+        throw new Error(`Respons bukan JSON (HTTP ${res.status}). Pastikan Web app Apps Script di-deploy dengan akses "Anyone" dan URL berakhiran /exec. Awal respons: ` + teks.replace(/\s+/g, ' ').slice(0, 120));
+      }
     } catch (e) { galat = e; await new Promise((r) => setTimeout(r, 1500 * i)); }
   }
   throw new Error('Gagal mengambil data dari Apps Script: ' + galat.message);
@@ -40,7 +54,7 @@ async function ambilJson(url, percobaan = 3) {
 
 async function ambilSemua() {
   if (MODE_CONTOH) return contoh();
-  if (!GAS_URL || /GANTI_DENGAN/.test(GAS_URL)) throw new Error('GAS_URL belum diatur (GitHub Secret GAS_URL).');
+  if (!GAS_URL || /GANTI_DENGAN/.test(GAS_URL)) throw new Error('GAS_URL belum diatur (GitHub Secret GAS_URL atau api_url di _config.yml).');
   const semua = []; let offset = 0;
   for (;;) {
     const res = await ambilJson(`${GAS_URL}?action=getPublicProducts&limit=100&offset=${offset}`);
