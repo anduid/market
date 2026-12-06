@@ -193,3 +193,8 @@
 .tema-royal #tabs .bg-slate-900 { background: linear-gradient(180deg, #FCD34D, #FFB800); color: var(--royal-950); box-shadow: 0 3px 0 var(--amber-deep); }
 .tema-royal table thead { background: var(--royal-50); }
 .tema-royal main .kartu h2, .tema-royal main .kartu h2.text-lg, .tema-royal main .kartu h2.text-xl { color: var(--royal-950); font-size: 1.2rem; }
+
+/* ===== Mode di dalam andu OS (iframe App Market) =====
+   Bilah ekosistem dan footer disembunyikan karena OS sudah punya navigasi sendiri. */
+.in-os [data-eko], .in-os body > footer { display: none !important; }
+.in-os main { padding-bottom: 6rem; }

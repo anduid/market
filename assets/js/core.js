@@ -103,10 +103,20 @@
     var u = A.user();
     var chat = document.getElementById('tombol-chat');
     if (chat) { chat.classList.toggle('hidden', !u); chat.classList.toggle('flex', !!u); }
+    A.notifyOS(A.user() ? unread : 0);
     if (typeof unread === 'number') {
       var l = document.getElementById('lencana-chat');
       if (l) { l.textContent = unread > 99 ? '99+' : unread; l.classList.toggle('hidden', unread === 0); }
     }
+  };
+
+  // Di dalam andu OS (iframe): kirim jumlah pesan belum dibaca agar OS memasang badge di ikon App Market.
+  A.notifyOS = function (unread) {
+    if (window.parent === window || typeof unread !== 'number') return;
+    try {
+      var target = (location.ancestorOrigins && location.ancestorOrigins[0]) || '*';
+      window.parent.postMessage({ source: 'andu-market', type: 'badge', unread: unread, cart: A.cart.count() }, target);
+    } catch (e) {}
   };
 
   var badgeTimer;
