@@ -1,0 +1,29 @@
+---
+layout: default
+title: Keranjang
+permalink: /keranjang/
+noindex: true
+sitemap: false
+scripts: [bayar, keranjang]
+---
+<h1 class="mb-3 text-xl font-extrabold">Keranjang</h1>
+<div id="keranjang-kosong" class="kartu hidden p-8 text-center">
+  <p class="text-4xl" aria-hidden="true">🛒</p>
+  <p class="mt-2 font-bold">Keranjang masih kosong</p>
+  <a href="{{ '/produk/' | relative_url }}" class="btn-brand mt-4">Jelajahi produk</a>
+</div>
+<div id="keranjang-isi" class="grid gap-4 md:grid-cols-[1fr_320px]">
+  <ul id="keranjang-daftar" class="grid gap-3"></ul>
+  <aside class="kartu h-fit p-4 md:sticky md:top-20" aria-label="Ringkasan pesanan">
+    <h2 class="mb-2 font-extrabold">Ringkasan</h2>
+    <div class="flex justify-between text-sm"><span class="text-slate-500">Jumlah produk</span><span id="ringkas-jumlah" class="font-bold">0</span></div>
+    <div class="mt-1 flex justify-between"><span class="text-slate-500">Total</span><span id="ringkas-total" class="text-lg font-extrabold">Rp 0</span></div>
+    <label id="saldo-wrap" class="mt-3 hidden cursor-pointer items-start gap-2 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900"><input id="pakai-saldo" type="checkbox" checked class="mt-0.5"><span>Pakai saldo <strong id="saldo-nominal">Rp 0</strong> untuk memotong pembayaran <span class="block text-xs text-emerald-800/80">Saldo berasal dari kelebihan bayar (kode unik) pembelian sebelumnya.</span></span></label>
+    <div id="ringkas-saldo-baris" class="mt-1 hidden justify-between text-sm"><span class="text-slate-500">Saldo terpakai</span><span id="ringkas-saldo" class="font-bold text-emerald-700"></span></div>
+    <label for="catatan" class="label mt-3">Catatan (opsional)</label>
+    <input id="catatan" class="input" maxlength="200" placeholder="Mis. nama instansi untuk lisensi">
+    <button id="btn-checkout" type="button" class="btn-brand mt-3 w-full">Buat pesanan</button>
+    <p class="mt-2 text-xs text-slate-500">Harga final dihitung server. Bayar dengan QRIS (kode unik ditambahkan ke nominal). Tautan unduhan dirilis setelah pembayaran terverifikasi admin.</p>
+  </aside>
+</div>
+<section id="hasil-pesanan" class="kartu mt-4 hidden p-5" aria-live="polite"></section>
